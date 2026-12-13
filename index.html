@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway Parking Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #ffffff; /* seluruh background putih */
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .modal-overlay {
+    min-height: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  /* Wadah: lebar mengikuti layar, judul di atas, logo di bawah */
+  .modal-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+  }
+
+  /* Teks judul tanpa card, posisi kanan atas */
+  .card-title {
+    order: 1;
+    align-self: flex-end;
+    padding: 16px 24px 0;
+    background: none;
+    border: none;
+  }
+
+  .modal-title {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1d3e7f;
+    white-space: nowrap;
+  }
+
+  /* Card logo profil: full layar, logo di kiri */
+  .card-logo {
+    order: 2;
+    align-self: stretch;
+    width: auto;
+    margin: 0 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 24px;
+    background: linear-gradient(135deg, #f1f6ff 0%, #e4edff 55%, #cdddfe 100%);
+    border-radius: 0;
+    box-shadow: 0 2px 12px rgba(29, 94, 225, 0.14);
+  }
+
+  .logo-profile {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #447def 0%, #2663dc 55%, #124bbe 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 14px rgba(38, 99, 220, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+    padding: 0;
+  }
+  .logo-profile:hover { transform: scale(1.06); box-shadow: 0 6px 20px rgba(38, 99, 220, 0.45); }
+  .logo-profile:focus-visible { outline: 3px solid #a5c2fc; outline-offset: 2px; }
+  .logo-profile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .logo-profile svg { width: 30px; height: 30px; fill: #ffffff; }
+
+  /* Jarak otomatis: logo rata kiri, judul rata kanan */
+  .logo-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+  .modal-title.company { font-size: 14px; color: #2663dc; }
+  .title-block { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .modal-title { text-align: right; }
+
+  /* ===== Card Periode (full layar) ===== */
+  .card-periode {
+    order: 3;
+    align-self: stretch;
+    width: auto;
+    margin: 0 3px;
+    position: relative;
+    overflow: hidden;
+    padding: 6px 24px 8px;
+    color: #ffffff;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(165, 194, 252, 0.50) 0%, transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(113, 159, 251, 0.40) 0%, transparent 50%),
+      linear-gradient(135deg, #1d3e7f 0%, #1c50b9 50%, #2663dc 100%);
+    box-shadow: 0 10px 30px rgba(29, 62, 127, 0.35);
+  }
+  /* dekorasi lingkaran bercahaya */
+  .card-periode::before,
+  .card-periode::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .card-periode::before {
+    width: 140px; height: 140px;
+    top: -60px; right: -40px;
+    background: rgba(255, 255, 255, 0.10);
+  }
+  .card-periode::after {
+    width: 90px; height: 90px;
+    bottom: -40px; left: 30%;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .periode-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .periode-row { position: relative; display: flex; gap: 12px; z-index: 1; }
+  .periode-field { flex: 1 1 0; min-width: 0; }
+  .periode-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 2px;
+  }
+  .periode-field select {
+    width: 100%;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #0a1e45;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border-radius: 14px;
+    outline: none;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231c50b9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .periode-field select:hover { transform: translateY(-1px); }
+  .periode-field select:focus {
+    border-color: #cadbfe;
+    box-shadow: 0 0 0 3px rgba(202, 219, 254, 0.50), 0 6px 18px rgba(10, 30, 69, 0.25);
+  }
+
+  /* ===== Tabel laporan ===== */
+  .card-table {
+    order: 4;
+    align-self: stretch;
+    width: 100%;
+    padding: 0 3px 14px;
+    margin-top: -5px; /* gap 8px dari wadah - 5px = jarak 3px dari card periode */
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 0;
+    border-top: 1px solid #cdddfe;
+    border-bottom: 1px solid #cdddfe;
+    box-shadow: 0 6px 20px rgba(28, 80, 185, 0.12);
+  }
+  .hpr-table {
+    width: 1760px;
+    min-width: 1760px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    background: #ffffff;
+  }
+  .hpr-table th,
+  .hpr-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border: 1px solid #cdddfe;
+    border-left-width: 0;
+    border-top-width: 0;
+    white-space: nowrap;
+  }
+  .hpr-table th:first-child,
+  .hpr-table td:first-child { border-left-width: 0; }
+  .hpr-table th:last-child,
+  .hpr-table td:last-child { border-right-width: 0; }
+  .hpr-table thead th {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    background: linear-gradient(135deg, #1c50b9 0%, #2663dc 100%);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .hpr-table thead tr.sub th {
+    background: linear-gradient(135deg, #447def 0%, #719ef8 100%);
+    font-size: 11px;
+  }
+  .hpr-table tbody td { color: #0a1e45; }
+  .row-begin td { background: #f1f6ff; font-weight: 700; }
+  .row-begin td.begin-text { text-align: left; padding-left: 8px; color: #1d3e7f; }
+
+  .action-group { display: inline-flex; gap: 3px; align-items: center; justify-content: center; }
+  .icon-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .icon-btn svg {
+    width: 60%; height: 60%;
+    fill: none; stroke: currentColor;
+    stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .icon-btn:hover { transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn:focus-visible { outline: 3px solid #a5c2fc; outline-offset: 2px; }
+  .icon-btn.add  { background: #dcfce7; color: #15803d; box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25); }
+  .icon-btn.edit { background: #fef3c7; color: #b45309; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25); }
+  .icon-btn.del  { background: #e2ebfe; color: #1c50b9; box-shadow: 0 2px 8px rgba(28, 80, 185, 0.25); }
+
+  /* ===== Modal "Your Profile" ===== */
+  .profile-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 3px;
+    background: rgba(10, 30, 69, 0.35);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .profile-backdrop.open { display: flex; }
+
+  .profile-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 16px 18px 16px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #f5f8ff 0%, #e2ebfe 50%, #e4edff 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 20px 50px rgba(28, 80, 185, 0.25);
+  }
+
+  .profile-heading {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b4599;
+    margin-bottom: 10px;
+  }
+
+  /* Foto profil rata tengah */
+  .photo-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+  .photo-btn {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    background: linear-gradient(135deg, #719ef8 0%, #2663dc 55%, #12419f 100%);
+    box-shadow: 0 6px 18px rgba(38, 99, 220, 0.40);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: default;
+  }
+  .photo-btn.editable { cursor: pointer; }
+  .photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-btn svg { width: 132px; height: 132px; fill: #ffffff; }
+  .photo-badge {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 8px 0 12px;
+    font-size: 14px;
+    color: #ffffff;
+    background: rgba(29, 62, 127, 0.60);
+  }
+  .photo-btn.editable .photo-badge { display: block; }
+
+  .field { margin-bottom: 9px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1d3e7f;
+    margin-bottom: 3px;
+  }
+  .field input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    text-transform: uppercase;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #a5c2fc;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .field input[type="text"]:read-only {
+    background: rgba(255, 255, 255, 0.5);
+    color: #475569;
+  }
+  .field input[type="text"]:not(:read-only):focus {
+    border-color: #2663dc;
+    box-shadow: 0 0 0 3px rgba(38, 99, 220, 0.2);
+  }
+  .field.invalid input[type="text"] { border-color: #3f7bf4; }
+
+  .message {
+    min-height: 16px;
+    margin: 3px 0 8px;
+    text-align: center;
+    font-size: 12px;
+    color: #1d5ee1;
+  }
+  .message.ok { color: #059669; }
+
+  /* Tombol: lebar sama, warna berbeda */
+  .actions { display: flex; gap: 10px; }
+  .btn {
+    flex: 1 1 0;
+    width: 0;
+    padding: 11px 0;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible { outline: 3px solid #a5c2fc; outline-offset: 2px; }
+  .btn-edit   { background: linear-gradient(135deg, #447def, #1c50b9); box-shadow: 0 4px 12px rgba(28, 80, 185, 0.35); }
+  .btn-cancel { background: linear-gradient(135deg, #a8a29e, #78716c); box-shadow: 0 4px 12px rgba(120, 113, 108, 0.30); }
+  .btn-save   { background: linear-gradient(135deg, #124bbe, #133a88); box-shadow: 0 4px 12px rgba(19, 58, 136, 0.35); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  #photoInput { display: none; }
+
+  /* ===== Card Input Data ===== */
+  .data-card { max-width: 420px; }
+  .dgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    margin-bottom: 4px;
+  }
+  .dfield { min-width: 0; }
+  .dfield.full { grid-column: 1 / -1; }
+  .dfield label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1d3e7f;
+    margin-bottom: 3px;
+  }
+  .dfield input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #a5c2fc;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .dfield input:focus {
+    border-color: #2663dc;
+    box-shadow: 0 0 0 3px rgba(38, 99, 220, 0.2);
+  }
+  .dfield input:read-only { background: rgba(255, 255, 255, 0.5); color: #57534e; }
+  .dfield.invalid input { border-color: #3f7bf4; }
+  .hpr-table tbody tr.data-row td {
+    background: #ffffff;
+    border: 1px solid #2663dc;
+    border-left-width: 0;
+  }
+  .hpr-table tbody tr.data-row td:first-child { border-left-width: 1px; }
+  .hpr-table tbody tr.data-row td:last-child { border-right-width: 1px; }
+  /* tinggi baris data dipersempit */
+  .hpr-table tbody tr.data-row td { padding-top: 5px; padding-bottom: 5px; line-height: 1.2; }
+  .hpr-table tbody tr.data-row .icon-btn { width: 24px; height: 24px; }
+
+  /* warna selang-seling berdasarkan tanggal yang berbeda */
+  .hpr-table tbody tr.data-row.g0 td { background: #ffffff; }
+  .hpr-table tbody tr.data-row.g1 td { background: #e4edff; }
+
+  /* border hitam pada header tabel dan baris Beginning Balance */
+  .table-scroll { border-top-color: #000000; }
+  .hpr-table thead th { border-color: #000000; }
+  .hpr-table thead tr:first-child th:first-child { border-left-width: 1px; }
+  .hpr-table thead tr:first-child th:last-child { border-right-width: 1px; }
+  .hpr-table .row-begin td { border-color: #000000; }
+  .hpr-table .row-begin td:first-child { border-left-width: 1px; }
+  .hpr-table .row-begin td:last-child { border-right-width: 1px; }
+
+  /* baris dengan tanggal sama: tanpa jarak, garis atas dihilangkan agar tidak dobel */
+  .hpr-table tbody tr.data-row.cont td { border-top-width: 0; }
+  .hpr-table tbody tr.data-row.cont td:first-child { border-left-width: 0; }
+  /* jarak 1px antar baris data */
+  .hpr-table tbody tr.row-gap td {
+    height: 1px;
+    padding: 0;
+    border: 0;
+    line-height: 0;
+    font-size: 0;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  /* ===== Konfirmasi "Data sudah benar?" ===== */
+  .confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 30, 69, 0.45);
+    z-index: 200;
+  }
+  .confirm-backdrop.open { display: flex; }
+  .confirm-card {
+    width: 100%;
+    max-width: 300px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #ffffff 0%, #f1f6ff 100%);
+    box-shadow: 0 20px 50px rgba(28, 80, 185, 0.3);
+  }
+  .confirm-title { font-size: 18px; font-weight: 700; color: #1d3e7f; margin-bottom: 16px; }
+  .btn-yes { background: linear-gradient(135deg, #447def, #1c50b9); box-shadow: 0 4px 12px rgba(28, 80, 185, 0.35); }
+  .btn-no  { background: linear-gradient(135deg, #a8a29e, #78716c); box-shadow: 0 4px 12px rgba(120, 113, 108, 0.30); }
+
+  /* ===== Baris Sub Total (warna sama dengan header) ===== */
+  .hpr-table tfoot td {
+    color: #ffffff;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1c50b9 0%, #2663dc 100%);
+    border-color: #000000;
+    border-top-width: 1px;
+  }
+  .hpr-table tfoot td.total-text { text-align: left; }
+  .hpr-table tfoot td:first-child { border-left-width: 1px; }
+  .hpr-table tfoot td:last-child { border-right-width: 1px; }
+  /* jarak 1px di atas baris Sub Total */
+  .hpr-table tfoot tr.total-gap td { height: 1px; padding: 0; border: 0; line-height: 0; font-size: 0; background: #ffffff; }
+
+  /* ===== Tombol Export PDF & Refresh ===== */
+  .bottom-actions { order: 5; display: flex; gap: 10px; width: 100%; padding: 0 3px 16px; }
+
+  /* ===== Animasi loading ===== */
+  .loader-backdrop { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(10, 30, 69, 0.6); }
+  .loader-backdrop.open { display: flex; }
+  .loader-ring { position: relative; width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; }
+  .loader-ring::before, .loader-ring::after { content: ""; position: absolute; border-radius: 50%; }
+  .loader-ring::before { inset: 0; background: conic-gradient(transparent 0deg, #cdddfe 120deg, #447def 300deg, #ffffff 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); animation: putar 0.9s linear infinite; }
+  .loader-ring::after { inset: 14px; border: 3px dashed #a5c2fc; animation: putar 2.4s linear infinite reverse; }
+  .loader-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, #447def, #124bbe); animation: denyut 0.9s ease-in-out infinite; }
+  .loader-dots { display: flex; gap: 8px; }
+  .loader-dots span { width: 10px; height: 10px; border-radius: 50%; background: #ffffff; animation: lompat 0.8s ease-in-out infinite; }
+  .loader-dots span:nth-child(2) { animation-delay: 0.12s; }
+  .loader-dots span:nth-child(3) { animation-delay: 0.24s; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+  @keyframes denyut { 50% { transform: scale(1.18); box-shadow: 0 0 24px rgba(205, 221, 254, 0.9); } }
+  @keyframes lompat { 50% { transform: translateY(-9px); opacity: 0.55; } }
+
+  /* ===== Preview PDF layar penuh ===== */
+  #pdfConfirm { padding: 0; }
+  #pdfConfirm .confirm-card { display: flex; flex-direction: column; gap: 10px; max-width: none; height: 100%; border-radius: 0; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  #pdfConfirm .confirm-title { margin: 0; font-size: 14px; }
+  .pdf-preview { flex: 1 1 0; min-height: 0; overflow: auto; background: #78716c; padding: 8px; border-radius: 10px; -webkit-overflow-scrolling: touch; }
+  .pdf-preview img { display: block; width: 100%; margin-bottom: 8px; background: #ffffff; cursor: zoom-in; }
+  .pdf-preview img.zoom { width: 300%; max-width: none; cursor: zoom-out; }
+
+  .sync-status { order: 4; width: 100%; padding: 0 6px 8px; font-size: 12px; text-align: center; color: #1d3e7f; }
+</style>
+</head>
+<body>
+
+  <div class="modal-overlay">
+    <div class="modal-wrap">
+
+      <!-- Card profil (klik logo untuk membuka Your Profile) -->
+      <div class="card-logo">
+        <div class="logo-row">
+        <button type="button" class="logo-profile" id="openProfile" aria-label="Buka Your Profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="headerIcon">
+            <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/>
+          </svg>
+          <img id="headerImg" alt="" style="display:none">
+        </button>
+        <!-- Teks judul sejajar dengan logo, rata kiri -->
+        <div class="title-block">
+          <p class="modal-title company">PT. Toyota-Astra Motor</p>
+          <h1 id="judul" class="modal-title">Highway Parking Report</h1>
+        </div>
+        </div>
+      </div>
+
+      <!-- Card periode (full layar) -->
+      <div class="card-periode">
+        <h2 class="periode-title">Periode</h2>
+        <div class="periode-row">
+          <div class="periode-field">
+            <label for="inMonth">Month</label>
+            <select id="inMonth">
+              <option value="" disabled selected>Select month</option>
+              <option>January</option><option>February</option><option>March</option>
+              <option>April</option><option>May</option><option>June</option>
+              <option>July</option><option>August</option><option>September</option>
+              <option>October</option><option>November</option><option>December</option>
+            </select>
+          </div>
+          <div class="periode-field">
+            <label for="inYear">Year</label>
+            <select id="inYear">
+              <option value="" disabled selected>Select year</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel laporan (di bawah card periode) -->
+      <div class="card-table">
+        <div class="table-scroll">
+          <table class="hpr-table">
+            <colgroup>
+              <col style="width:150px"><!-- Date -->
+              <col style="width:40px"><!-- No. -->
+              <col style="width:220px"><!-- Start -->
+              <col style="width:220px"><!-- Arrived -->
+              <col style="width:220px"><!-- Parking Loc -->
+              <col style="width:150px"><!-- E-Money IN -->
+              <col style="width:150px"><!-- E-Money OUT -->
+              <col style="width:150px"><!-- Cash IN -->
+              <col style="width:150px"><!-- Cash OUT -->
+              <col style="width:200px"><!-- Balance -->
+              <col style="width:110px"><!-- Action -->
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-date">Date</th>
+                <th rowspan="2">No.</th>
+                <th colspan="2">Highway</th>
+                <th rowspan="2">Parking Loc</th>
+                <th colspan="2">E-Money</th>
+                <th colspan="2">Cash</th>
+                <th rowspan="2">Balance</th>
+                <th rowspan="2">Action</th>
+              </tr>
+              <tr class="sub">
+                <th>Start</th>
+                <th>Arrived</th>
+                <th>IN</th>
+                <th>OUT</th>
+                <th>IN</th>
+                <th>OUT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-begin">
+                <td colspan="9" class="begin-text">Beginning Balance</td>
+                <td class="balance-cell"></td>
+                <td class="action-cell">
+                  <div class="action-group">
+                    <button type="button" class="icon-btn add" aria-label="Tambah" title="Tambah">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn edit" aria-label="Edit" title="Edit">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                    <button type="button" class="icon-btn del" aria-label="Hapus" title="Hapus">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-gap" aria-hidden="true"><td colspan="11"></td></tr>
+              <tr class="row-total">
+                <td colspan="5" class="total-text">Sub Total</td>
+                <td data-total="emIn"></td>
+                <td data-total="emOut"></td>
+                <td data-total="cIn"></td>
+                <td data-total="cOut"></td>
+                <td data-total="balance"></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="sync-status" id="syncStatus" role="status"></div>
+
+      <div class="bottom-actions">
+        <button type="button" class="btn btn-edit" id="btnPdf">Export PDF</button>
+        <button type="button" class="btn btn-save" id="btnRefresh">Refresh</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Card modal Your Profile -->
+  <div class="profile-backdrop" id="profileModal" aria-hidden="true">
+    <div class="profile-card" role="dialog" aria-modal="true" aria-labelledby="profileHeading">
+
+      <h2 class="profile-heading" id="profileHeading">Your Profile</h2>
+
+      <div class="photo-wrap">
+        <button type="button" class="photo-btn" id="photoBtn" aria-label="Ganti foto profil">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="photoIcon">
+            <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/>
+          </svg>
+          <img id="photoImg" alt="Foto profil" style="display:none">
+          <span class="photo-badge">Ganti foto</span>
+        </button>
+        <input type="file" id="photoInput" accept="image/*">
+      </div>
+
+      <div class="field" id="f-name">
+        <label for="inName">Name</label>
+        <input type="text" id="inName" autocomplete="off" autocapitalize="characters" readonly>
+      </div>
+
+      <div class="field" id="f-user">
+        <label for="inUser">User</label>
+        <input type="text" id="inUser" autocomplete="off" autocapitalize="characters" readonly>
+      </div>
+
+      <div class="field" id="f-plat">
+        <label for="inPlat">Plat No.</label>
+        <input type="text" id="inPlat" autocomplete="off" autocapitalize="characters" readonly>
+      </div>
+
+      <div class="message" id="message" role="status"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-edit" id="btnEdit">Edit</button>
+        <button type="button" class="btn btn-cancel" id="btnCancel">Cancel</button>
+        <button type="button" class="btn btn-save" id="btnSave" disabled>Save</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Card modal Input Data (dibuka dari tombol tambah) -->
+  <div class="profile-backdrop" id="dataModal" aria-hidden="true">
+    <div class="profile-card data-card" role="dialog" aria-modal="true" aria-labelledby="dataHeading">
+      <h2 class="profile-heading" id="dataHeading">Input Data</h2>
+
+      <div class="dgrid">
+        <div class="dfield full" id="d-date">
+          <label for="dDate">Date</label>
+          <input type="date" id="dDate">
+        </div>
+
+        <div class="dfield" id="d-start">
+          <label for="dStart">Highway - Start</label>
+          <input type="text" id="dStart" autocomplete="off">
+        </div>
+        <div class="dfield" id="d-arr">
+          <label for="dArr">Highway - Arrived</label>
+          <input type="text" id="dArr" autocomplete="off">
+        </div>
+
+        <div class="dfield full" id="d-loc">
+          <label for="dLoc">Parking Loc</label>
+          <input type="text" id="dLoc" autocomplete="off">
+        </div>
+
+        <div class="dfield">
+          <label for="dEmIn">E-Money - IN</label>
+          <input type="text" id="dEmIn" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="dfield">
+          <label for="dEmOut">E-Money - OUT</label>
+          <input type="text" id="dEmOut" inputmode="numeric" autocomplete="off">
+        </div>
+
+        <div class="dfield">
+          <label for="dCIn">Cash - IN</label>
+          <input type="text" id="dCIn" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="dfield">
+          <label for="dCOut">Cash - OUT</label>
+          <input type="text" id="dCOut" inputmode="numeric" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="message" id="dMessage" role="status"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-cancel" id="dCancel">Cancel</button>
+        <button type="button" class="btn btn-save" id="dSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konfirmasi Input Data -->
+  <div class="confirm-backdrop" id="dataConfirm" aria-hidden="true">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="dataConfirmTitle" style="max-height:90vh;overflow-y:auto">
+      <div id="dataSummary" style="margin-bottom:12px;font-size:13px;color:#0a1e45;text-align:left"></div>
+      <h3 class="confirm-title" id="dataConfirmTitle">Data sudah benar?</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-yes" id="dYes">Iya</button>
+        <button type="button" class="btn btn-no" id="dNo">Tidak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konfirmasi Hapus Data -->
+  <div class="confirm-backdrop" id="delConfirm" aria-hidden="true">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" style="max-height:90vh;overflow-y:auto">
+      <div id="delSummary" style="margin-bottom:12px;font-size:13px;color:#0a1e45;text-align:left"></div>
+      <h3 class="confirm-title" id="delTitle">Hapus Data ini?</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-yes" id="delYes">Iya</button>
+        <button type="button" class="btn btn-no" id="delNo">Tidak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konfirmasi Export PDF -->
+  <div class="confirm-backdrop" id="pdfConfirm" aria-hidden="true">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="pdfTitle">
+      <div class="pdf-preview" id="pdfPreview"></div>
+      <h3 class="confirm-title" id="pdfTitle">Export PDF</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-yes" id="pdfYes">Iya</button>
+        <button type="button" class="btn btn-no" id="pdfNo">Tidak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loader-backdrop" id="loader" role="status" aria-label="Memuat">
+    <div class="loader-ring"><div class="loader-icon">P</div></div>
+    <div class="loader-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- Konfirmasi setelah Save -->
+  <div class="confirm-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 class="confirm-title" id="confirmTitle">Data sudah benar?</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-yes" id="btnYes">Iya</button>
+        <button type="button" class="btn btn-no" id="btnNo">Tidak</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var KEY = 'hpr_profile';
+
+  var modal = document.getElementById('profileModal');
+  var openBtn = document.getElementById('openProfile');
+  var headerImg = document.getElementById('headerImg');
+  var headerIcon = document.getElementById('headerIcon');
+  var photoBtn = document.getElementById('photoBtn');
+  var photoImg = document.getElementById('photoImg');
+  var photoIcon = document.getElementById('photoIcon');
+  var photoInput = document.getElementById('photoInput');
+  var msg = document.getElementById('message');
+  var btnEdit = document.getElementById('btnEdit');
+  var btnCancel = document.getElementById('btnCancel');
+  var btnSave = document.getElementById('btnSave');
+  var confirmModal = document.getElementById('confirmModal');
+  var btnYes = document.getElementById('btnYes');
+  var btnNo = document.getElementById('btnNo');
+  var pending = null; // data menunggu konfirmasi
+
+  var inputs = {
+    name: document.getElementById('inName'),
+    user: document.getElementById('inUser'),
+    plat: document.getElementById('inPlat')
+  };
+  var fields = {
+    name: document.getElementById('f-name'),
+    user: document.getElementById('f-user'),
+    plat: document.getElementById('f-plat')
+  };
+
+  var saved = { name: '', user: '', plat: '', photo: '' }; // data tersimpan (internal)
+  var draftPhoto = '';  // foto sementara saat mode edit
+  var editing = false;
+
+  /* ---------- Penyimpanan internal ---------- */
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        saved = {
+          name: d.name || '', user: d.user || '',
+          plat: d.plat || '', photo: d.photo || ''
+        };
+      }
+    } catch (e) { /* storage tidak tersedia: data tetap di memori */ }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ---------- Tampilan ---------- */
+  function showPhoto(src) {
+    if (src) {
+      photoImg.src = src; photoImg.style.display = 'block'; photoIcon.style.display = 'none';
+    } else {
+      photoImg.removeAttribute('src'); photoImg.style.display = 'none'; photoIcon.style.display = '';
+    }
+  }
+  function showHeader(src) {
+    if (src) {
+      headerImg.src = src; headerImg.style.display = 'block'; headerIcon.style.display = 'none';
+    } else {
+      headerImg.removeAttribute('src'); headerImg.style.display = 'none'; headerIcon.style.display = '';
+    }
+  }
+  function setMessage(text, ok) {
+    msg.textContent = text || '';
+    msg.className = 'message' + (ok ? ' ok' : '');
+  }
+  function clearInvalid() {
+    Object.keys(fields).forEach(function (k) { fields[k].classList.remove('invalid'); });
+    photoBtn.style.outline = '';
+  }
+
+  function setEditing(on) {
+    editing = on;
+    Object.keys(inputs).forEach(function (k) { inputs[k].readOnly = !on; });
+    photoBtn.classList.toggle('editable', on);
+    btnSave.disabled = !on;
+    btnEdit.disabled = on;
+  }
+
+  function fillFromSaved() {
+    Object.keys(inputs).forEach(function (k) { inputs[k].value = (saved[k] || '').toUpperCase(); });
+    draftPhoto = saved.photo;
+    showPhoto(draftPhoto);
+    clearInvalid();
+  }
+
+  /* ---------- Buka / tutup modal ---------- */
+  function openModal() {
+    fillFromSaved();
+    setEditing(false);
+    setMessage(saved.photo && saved.name && saved.user && saved.plat
+      ? '' : 'Tekan Edit untuk mengisi data.', false);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    setEditing(false);
+    fillFromSaved(); // data yang belum disimpan dibuang
+    setMessage('', false);
+  }
+
+  /* ---------- Huruf besar otomatis ---------- */
+  Object.keys(inputs).forEach(function (k) {
+    inputs[k].addEventListener('input', function () {
+      var el = inputs[k];
+      var s = el.selectionStart, e = el.selectionEnd;
+      el.value = el.value.toUpperCase();
+      try { el.setSelectionRange(s, e); } catch (x) {}
+      fields[k].classList.remove('invalid');
+      setMessage('', false);
+    });
+  });
+
+  /* ---------- Foto dari galeri ---------- */
+  photoBtn.addEventListener('click', function () {
+    if (editing) photoInput.click();
+  });
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    photoInput.value = '';
+    if (!file) return;
+    if (file.type && file.type.indexOf('image/') !== 0) {
+      setMessage('File harus berupa gambar.', false);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        // perkecil agar ringan disimpan (maks 320px, dipotong persegi)
+        var size = 320;
+        var side = Math.min(img.width, img.height);
+        var sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        var c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        draftPhoto = c.toDataURL('image/jpeg', 0.85);
+        showPhoto(draftPhoto);
+        photoBtn.style.outline = '';
+        setMessage('', false);
+      };
+      img.onerror = function () { setMessage('Gambar tidak dapat dibaca.', false); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ---------- Tombol ---------- */
+  btnEdit.addEventListener('click', function () {
+    setEditing(true);
+    setMessage('', false);
+    inputs.name.focus();
+  });
+
+  btnCancel.addEventListener('click', closeModal);
+
+  btnSave.addEventListener('click', function () {
+    clearInvalid();
+    var data = {
+      name: inputs.name.value.trim().toUpperCase(),
+      user: inputs.user.value.trim().toUpperCase(),
+      plat: inputs.plat.value.trim().toUpperCase()
+    };
+    var bad = false;
+    Object.keys(data).forEach(function (k) {
+      if (!data[k]) { fields[k].classList.add('invalid'); bad = true; }
+    });
+    // foto wajib diisi dengan foto dari galeri
+    if (!draftPhoto) { photoBtn.style.outline = '3px solid #3f7bf4'; bad = true; }
+
+    if (bad) {
+      setMessage(!draftPhoto
+        ? 'Pilih foto dari galeri dan isi semua kolom.'
+        : 'Semua kolom harus diisi.', false);
+      return;
+    }
+
+    // data valid -> tanyakan konfirmasi dulu
+    pending = { name: data.name, user: data.user, plat: data.plat, photo: draftPhoto };
+    openConfirm();
+  });
+
+  function openConfirm() {
+    confirmModal.classList.add('open');
+    confirmModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeConfirm() {
+    confirmModal.classList.remove('open');
+    confirmModal.setAttribute('aria-hidden', 'true');
+  }
+
+  // Iya: data benar -> simpan secara internal, kunci kembali kolom
+  btnYes.addEventListener('click', function () {
+    closeConfirm();
+    if (!pending) return;
+    saved = pending;
+    pending = null;
+    persist();
+    showHeader(saved.photo);
+    if (window.hprSync) window.hprSync.profile();
+    closeModal(); // card Your Profile ditutup setelah menjawab
+  });
+
+  // Tidak: data belum benar -> tidak disimpan, card Your Profile ditutup
+  btnNo.addEventListener('click', function () {
+    closeConfirm();
+    pending = null;
+    closeModal(); // perubahan yang belum disimpan dibuang
+  });
+
+  openBtn.addEventListener('click', openModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  /* ---------- Dropdown tahun (tahun ini -5 s/d +5) dan isi otomatis bulan/tahun ini ---------- */
+  (function () {
+    var sel = document.getElementById('inYear');
+    var y = new Date().getFullYear();
+    for (var i = 2026; i <= 2040; i++) {
+      var o = document.createElement('option');
+      o.value = i; o.textContent = i;
+      sel.appendChild(o);
+    }
+    // otomatis terisi bulan dan tahun saat ini
+    sel.value = String(y);
+    document.getElementById('inMonth').selectedIndex = new Date().getMonth() + 1;
+  })();
+
+  // dipakai sinkronisasi: foto tetap dari HP, teks profil dari server
+  window.hprApplyProfile = function (p) {
+    saved.name = p.name || ''; saved.user = p.user || ''; saved.plat = p.plat || '';
+    persist();
+    if (!modal.classList.contains('open')) fillFromSaved();
+  };
+
+  /* ---------- Awal ---------- */
+  loadSaved();
+  showHeader(saved.photo);
+})();
+</script>
+
+<script>
+/* ===== Input Data & tabel ===== */
+(function () {
+  var KEY = 'hpr_rows';
+  var rows = [];
+  try { var raw = localStorage.getItem(KEY); if (raw) rows = JSON.parse(raw) || []; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+
+  var tbody = document.querySelector('.hpr-table tbody');
+  var beginRow = tbody.querySelector('.row-begin');
+  var actionTpl = beginRow.querySelector('.action-group').cloneNode(true); // salinan lengkap untuk baris data
+  // baris Balance periode hanya memakai tombol tambah
+  Array.prototype.slice.call(beginRow.querySelectorAll('.icon-btn:not(.add)')).forEach(function (b) {
+    b.parentNode.removeChild(b);
+  });
+
+  var modal = document.getElementById('dataModal');
+  var msg = document.getElementById('dMessage');
+  var f = {
+    date: document.getElementById('dDate'),
+    start: document.getElementById('dStart'), arr: document.getElementById('dArr'),
+    loc: document.getElementById('dLoc'),
+    emIn: document.getElementById('dEmIn'), emOut: document.getElementById('dEmOut'),
+    cIn: document.getElementById('dCIn'), cOut: document.getElementById('dCOut')
+  };
+  var wraps = { date: document.getElementById('d-date') };
+  var amountKeys = ['emIn', 'emOut', 'cIn', 'cOut'];
+
+  function num(v) { return parseInt(v, 10) || 0; }
+  function dots(s) { return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function fmt(n) { return (n < 0 ? '-' : '') + dots(Math.abs(n)); }
+  function delta(r) { return num(r.emIn) - num(r.emOut) + num(r.cIn) - num(r.cOut); }
+  function fmtDate(s) {
+    var p = (s || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (s || '');
+  }
+  function fmtNum(v) { return v === '' || v == null ? '' : 'Rp. ' + fmt(num(v)); }
+  function todayISO() {
+    var d = new Date(), m = String(d.getMonth() + 1), day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+  function currentBalance() {
+    return rows.reduce(function (a, r) { return a + delta(r); }, 0);
+  }
+
+  /* ---------- Periode (bulan & tahun terpilih) ---------- */
+  var monthSel = document.getElementById('inMonth');
+  var yearSel = document.getElementById('inYear');
+  function monthKey(d) { return (d || '').slice(0, 7); } // 'YYYY-MM'
+  function currentPeriod() {
+    var m = monthSel.selectedIndex, y = yearSel.value;
+    if (m < 1 || !y) return null;
+    return y + '-' + (m < 10 ? '0' + m : String(m));
+  }
+
+  /* ---------- Tampilkan data di tabel ---------- */
+  function render() {
+    Array.prototype.slice.call(tbody.querySelectorAll('tr.data-row, tr.row-gap')).forEach(function (tr) {
+      tr.parentNode.removeChild(tr);
+    });
+    // hanya tampilkan data pada bulan & tahun terpilih; Beginning Balance =
+    // saldo akhir bulan sebelumnya (akumulasi semua data sebelum bulan terpilih)
+    var p = currentPeriod();
+    var visible = p ? rows.filter(function (r) { return monthKey(r.date) === p; }) : rows;
+    var bal = p ? rows.reduce(function (a, r) {
+      return monthKey(r.date) < p ? a + delta(r) : a;
+    }, 0) : 0;
+    beginRow.querySelector('.balance-cell').textContent = fmt(bal);
+    // teks mengikuti periode sebelum periode terpilih, mis. pilih Desember 2026 -> "Balance November 2026"
+    var label = 'Beginning Balance';
+    if (p) {
+      var prevM = monthSel.selectedIndex - 1, prevY = parseInt(yearSel.value, 10);
+      if (prevM < 1) { prevM = 12; prevY -= 1; }
+      label = 'Balance ' + monthSel.options[prevM].text + ' ' + prevY;
+    }
+    beginRow.querySelector('.begin-text').textContent = label;
+    var cnt = {}; // nomor urut per tanggal: tanggal berbeda mulai dari 1
+    var gidx = {}, gcount = 0; // warna selang-seling per tanggal berbeda
+    visible.forEach(function (r, i) {
+      bal += delta(r);
+      if (!(r.date in gidx)) gidx[r.date] = gcount++;
+      cnt[r.date] = (cnt[r.date] || 0) + 1;
+      // tanggal sama dengan baris sebelumnya -> digabung, tanpa jarak
+      var sameAsPrev = i > 0 && visible[i - 1].date === r.date;
+      if (!sameAsPrev) { // termasuk jarak 1px antara Beginning Balance dan baris data pertama
+        var gap = document.createElement('tr');
+        gap.className = 'row-gap data-row-gap';
+        var gtd = document.createElement('td');
+        gtd.colSpan = 11;
+        gap.appendChild(gtd);
+        tbody.appendChild(gap);
+      }
+      var tr = document.createElement('tr');
+      tr.className = 'data-row g' + (gidx[r.date] % 2) + (sameAsPrev ? ' cont' : '');
+      if (!sameAsPrev) {
+        var span = 1;
+        while (i + span < visible.length && visible[i + span].date === r.date) span++;
+        var tdD = document.createElement('td');
+        tdD.textContent = fmtDate(r.date);
+        tdD.rowSpan = span;
+        tr.appendChild(tdD);
+      }
+      [String(cnt[r.date]), r.start, r.arr, r.loc,
+       fmtNum(r.emIn), fmtNum(r.emOut), fmtNum(r.cIn), fmtNum(r.cOut), fmt(bal)
+      ].forEach(function (t) {
+        var td = document.createElement('td');
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      var tdA = document.createElement('td');
+      tdA.className = 'action-cell';
+      tdA.appendChild(actionTpl.cloneNode(true));
+      tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+
+    // Sub Total: jumlah data periode terpilih; Balance = saldo terakhir di tabel
+    var table = tbody.parentNode;
+    amountKeys.forEach(function (k) {
+      var total = visible.reduce(function (a, r) { return a + num(r[k]); }, 0);
+      table.querySelector('[data-total="' + k + '"]').textContent = 'Rp. ' + fmt(total);
+    });
+    table.querySelector('[data-total="balance"]').textContent = fmt(bal);
+  }
+
+  /* ---------- Card Input Data ---------- */
+  function amountWrap(k) { return f[k].closest('.dfield'); }
+  function clearForm() {
+    Object.keys(f).forEach(function (k) { f[k].value = ''; });
+    wraps.date.classList.remove('invalid');
+    amountKeys.forEach(function (k) { amountWrap(k).classList.remove('invalid'); });
+    msg.textContent = '';
+  }
+  function openModal() {
+    clearForm();
+    // tanggal dibatasi pada bulan terpilih agar data selalu muncul di periode ini
+    var p = currentPeriod();
+    var t = todayISO();
+    if (p) {
+      var last = new Date(parseInt(p.slice(0, 4), 10), parseInt(p.slice(5), 10), 0).getDate();
+      f.date.min = p + '-01';
+      f.date.max = p + '-' + (last < 10 ? '0' + last : last);
+      f.date.value = monthKey(t) === p ? t : p + '-01';
+    } else {
+      f.date.removeAttribute('min');
+      f.date.removeAttribute('max');
+      f.date.value = t;
+    }
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    setEditMode(null);
+  }
+
+  /* ---------- Edit data ---------- */
+  var editRow = null; // data yang sedang diedit (null = tambah data)
+  function setEditMode(r) {
+    editRow = r;
+    document.getElementById('dataHeading').textContent = r ? 'Edit Data' : 'Input Data';
+  }
+  tbody.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.icon-btn.edit') : null;
+    if (!btn) return;
+    var p = currentPeriod();
+    var visible = p ? rows.filter(function (r) { return monthKey(r.date) === p; }) : rows;
+    var list = Array.prototype.slice.call(tbody.querySelectorAll('tr.data-row'));
+    var r = visible[list.indexOf(btn.closest('tr'))];
+    if (!r) return;
+    openModal();
+    setEditMode(r);
+    f.date.value = r.date;
+    ['start', 'arr', 'loc'].forEach(function (k) { f[k].value = r[k] || ''; });
+    amountKeys.forEach(function (k) { f[k].value = r[k] ? 'Rp. ' + dots(r[k]) : ''; });
+  });
+
+  /* ---------- Hapus data ---------- */
+  var delBox = document.getElementById('delConfirm');
+  var delRow = null; // data yang menunggu konfirmasi hapus
+  function closeDelete() {
+    delRow = null;
+    delBox.classList.remove('open');
+    delBox.setAttribute('aria-hidden', 'true');
+  }
+  tbody.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.icon-btn.del') : null;
+    if (!btn) return;
+    var p = currentPeriod();
+    var visible = p ? rows.filter(function (r) { return monthKey(r.date) === p; }) : rows;
+    var list = Array.prototype.slice.call(tbody.querySelectorAll('tr.data-row'));
+    var r = visible[list.indexOf(btn.closest('tr'))];
+    if (!r) return;
+    delRow = r;
+    var box = document.getElementById('delSummary');
+    box.textContent = '';
+    [['Date', fmtDate(r.date)], ['Highway - Start', r.start], ['Highway - Arrived', r.arr],
+     ['Parking Loc', r.loc], ['E-Money - IN', fmtNum(r.emIn)], ['E-Money - OUT', fmtNum(r.emOut)],
+     ['Cash - IN', fmtNum(r.cIn)], ['Cash - OUT', fmtNum(r.cOut)]
+    ].forEach(function (item) {
+      var line = document.createElement('div');
+      line.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #cdddfe';
+      var k = document.createElement('span'), v = document.createElement('strong');
+      k.textContent = item[0];
+      v.textContent = item[1] || '-';
+      v.style.cssText = 'text-align:right;overflow-wrap:anywhere;min-width:0';
+      line.appendChild(k);
+      line.appendChild(v);
+      box.appendChild(line);
+    });
+    delBox.classList.add('open');
+    delBox.setAttribute('aria-hidden', 'false');
+    document.getElementById('delNo').focus();
+  });
+  document.getElementById('delYes').addEventListener('click', function () {
+    var i = rows.indexOf(delRow);
+    if (i >= 0) {
+      var gone = rows.splice(i, 1)[0];
+      persist();
+      if (window.hprSync) window.hprSync.remove(gone);
+      render();
+    }
+    closeDelete();
+  });
+  document.getElementById('delNo').addEventListener('click', closeDelete);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDelete();
+  });
+
+  amountKeys.forEach(function (k) {
+    f[k].placeholder = 'Rp. 0';
+    f[k].addEventListener('input', function () {
+      var d = f[k].value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+      f[k].value = d ? 'Rp. ' + dots(d) : '';
+      amountKeys.forEach(function (j) { amountWrap(j).classList.remove('invalid'); });
+      msg.textContent = '';
+    });
+  });
+  f.date.addEventListener('input', function () {
+    wraps.date.classList.remove('invalid');
+    msg.textContent = '';
+  });
+
+  // Ganti bulan/tahun -> tabel dan Beginning Balance diperbarui
+  monthSel.addEventListener('change', render);
+  yearSel.addEventListener('change', render);
+
+  // posisi baris yang tombol tambahnya diklik
+  var insertAfter = -1;
+  function insertIndex() {
+    var p = currentPeriod();
+    var visible = p ? rows.filter(function (r) { return monthKey(r.date) === p; }) : rows;
+    if (insertAfter >= 0 && visible[insertAfter]) return rows.indexOf(visible[insertAfter]) + 1;
+    return visible.length ? rows.indexOf(visible[0]) : rows.length;
+  }
+
+  // Tombol tambah pada kolom Action membuka card Input Data
+  tbody.addEventListener('click', function (e) {
+    var t = e.target;
+    var btn = t && t.closest ? t.closest('.icon-btn.add') : null;
+    if (!btn) return;
+    // catat posisi tombol: -1 = baris Balance, 0 dst = urutan baris data
+    var list = Array.prototype.slice.call(tbody.querySelectorAll('tr.data-row'));
+    insertAfter = list.indexOf(btn.closest('tr'));
+    openModal();
+  });
+
+  // Cancel: hapus isian lalu tutup card
+  document.getElementById('dCancel').addEventListener('click', function () {
+    clearForm();
+    closeModal();
+  });
+
+  // Save: simpan internal, tampilkan di tabel, tutup card
+  document.getElementById('dSave').addEventListener('click', function () {
+    // wajib: Profile terisi lengkap dan memakai foto (hanya saat input data baru)
+    if (!editRow) {
+      var pr = {};
+      try { pr = JSON.parse(localStorage.getItem('hpr_profile')) || {}; } catch (e) {}
+      var kurang = [['name', 'Nama'], ['user', 'User'], ['plat', 'No. Plat'], ['photo', 'Foto']]
+        .filter(function (x) { return !String(pr[x[0]] || '').trim(); })
+        .map(function (x) { return x[1]; });
+      if (kurang.length) {
+        msg.textContent = 'Profile belum lengkap: ' + kurang.join(', ') + '. Isi dulu di Your Profile.';
+        return;
+      }
+    }
+    // wajib: Date, dan salah satu dari IN / OUT (E-Money atau Cash)
+    if (!f.date.value) {
+      wraps.date.classList.add('invalid');
+      msg.textContent = 'Date harus diisi.';
+      return;
+    }
+    var per = currentPeriod();
+    if (per && monthKey(f.date.value) !== per) {
+      wraps.date.classList.add('invalid');
+      msg.textContent = 'Date harus berada di bulan dan tahun periode terpilih.';
+      return;
+    }
+    var anyAmount = amountKeys.some(function (k) { return f[k].value !== ''; });
+    if (!anyAmount) {
+      amountKeys.forEach(function (k) { amountWrap(k).classList.add('invalid'); });
+      msg.textContent = 'Isi salah satu: E-Money IN/OUT atau Cash IN/OUT.';
+      return;
+    }
+    if (!editRow) { showConfirm(); return; }
+    // mode edit: simpan perubahan, tampilkan di tabel, tutup card
+    editRow.date = f.date.value;
+    ['start', 'arr', 'loc'].forEach(function (k) { editRow[k] = f[k].value.trim(); });
+    amountKeys.forEach(function (k) { editRow[k] = f[k].value.replace(/\D/g, ''); });
+    persist();
+    render();
+    if (window.hprSync) window.hprSync.change(editRow);
+    clearForm();
+    closeModal();
+  });
+
+  /* ---------- Konfirmasi "Data sudah benar?" ---------- */
+  var confirmBox = document.getElementById('dataConfirm');
+  var summary = document.getElementById('dataSummary');
+  function showConfirm() {
+    summary.textContent = '';
+    [['Date', fmtDate(f.date.value)], ['Highway - Start', f.start.value], ['Highway - Arrived', f.arr.value],
+     ['Parking Loc', f.loc.value], ['E-Money - IN', f.emIn.value], ['E-Money - OUT', f.emOut.value],
+     ['Cash - IN', f.cIn.value], ['Cash - OUT', f.cOut.value]
+    ].forEach(function (item) {
+      var line = document.createElement('div');
+      line.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #cdddfe';
+      var k = document.createElement('span'), v = document.createElement('strong');
+      k.textContent = item[0];
+      v.textContent = item[1].trim() || '-';
+      v.style.cssText = 'text-align:right;overflow-wrap:anywhere;min-width:0';
+      line.appendChild(k);
+      line.appendChild(v);
+      summary.appendChild(line);
+    });
+    confirmBox.classList.add('open');
+    confirmBox.setAttribute('aria-hidden', 'false');
+    document.getElementById('dYes').focus();
+  }
+  function closeConfirm() {
+    confirmBox.classList.remove('open');
+    confirmBox.setAttribute('aria-hidden', 'true');
+  }
+
+  // Iya: simpan internal, tampilkan di tabel, tutup card Input Data
+  document.getElementById('dYes').addEventListener('click', function () {
+    var at = insertIndex();
+    rows.splice(at, 0, {
+      date: f.date.value,
+      no: String(rows.length + 1),
+      start: f.start.value.trim(),
+      arr: f.arr.value.trim(),
+      loc: f.loc.value.trim(),
+      emIn: f.emIn.value.replace(/\D/g, ''), emOut: f.emOut.value.replace(/\D/g, ''),
+      cIn: f.cIn.value.replace(/\D/g, ''), cOut: f.cOut.value.replace(/\D/g, '')
+    });
+    persist();
+    render();
+    if (window.hprSync) window.hprSync.change(rows[at]);
+    closeConfirm();
+    clearForm();
+    closeModal();
+  });
+
+  // Tidak: hapus isian, tutup card Input Data
+  document.getElementById('dNo').addEventListener('click', function () {
+    closeConfirm();
+    clearForm();
+    closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && confirmBox.classList.contains('open')) {
+      closeConfirm(); // kembali ke card Input Data, isian tetap ada
+      return;
+    }
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      clearForm();
+      closeModal();
+    }
+  });
+
+  window.hprData = {
+    rows: function () { return rows; },
+    update: function () { persist(); render(); }
+  };
+
+  render();
+})();
+</script>
+
+<script>
+/* ===== Loading, Refresh, Export PDF ===== */
+(function () {
+  var loader = document.getElementById('loader');
+  var busy = false;
+
+  // tombol Iya, Tidak, Refresh: tampilkan animasi dulu, lalu jalankan fungsinya
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.btn-yes, .btn-no, #btnRefresh') : null;
+    if (!b) return;
+    if (b.dataset.go) { delete b.dataset.go; return; }
+    e.stopPropagation();
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    loader.classList.add('open');
+    setTimeout(function () {
+      busy = false;
+      loader.classList.remove('open');
+      b.dataset.go = '1';
+      b.click();
+    }, 1000);
+  }, true);
+  window.addEventListener('keydown', function (e) {
+    if (busy) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  document.getElementById('btnRefresh').addEventListener('click', function () { location.reload(); });
+
+  var box = document.getElementById('pdfConfirm');
+  function toggle(open) {
+    box.classList.toggle('open', open);
+    box.setAttribute('aria-hidden', String(!open));
+  }
+  function periodText() {
+    var m = document.getElementById('inMonth'), y = document.getElementById('inYear').value;
+    return m.selectedIndex > 0 ? m.options[m.selectedIndex].text + ' ' + y : y;
+  }
+  document.getElementById('btnPdf').addEventListener('click', function () {
+    document.getElementById('pdfTitle').textContent = 'Export PDF periode ' + periodText() + '?';
+    var view = document.getElementById('pdfPreview');
+    view.textContent = '';
+    toggle(true);
+    // preview: halaman yang sama persis dengan isi file PDF
+    withPhoto(function (photo) {
+      view.textContent = '';
+      drawPages(photo).forEach(function (cv, i) {
+        var img = document.createElement('img');
+        img.src = cv.toDataURL('image/jpeg', 0.92);
+        img.alt = 'Halaman ' + (i + 1);
+        img.addEventListener('click', function () { img.classList.toggle('zoom'); });
+        view.appendChild(img);
+      });
+      view.scrollTop = 0;
+      view.scrollLeft = 0;
+    });
+  });
+  document.getElementById('pdfNo').addEventListener('click', function () { toggle(false); });
+  document.getElementById('pdfYes').addEventListener('click', function () {
+    toggle(false);
+    exportPdf();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
+
+  /* ---------- Gambar halaman PDF (A4 landscape) ---------- */
+  var W = 1684, H = 1190, M = 50, RH = 40;
+  var COLS = [170, 60, 180, 180, 232, 150, 150, 150, 150, 162]; // total 1584
+
+  function profile() {
+    try { return JSON.parse(localStorage.getItem('hpr_profile')) || {}; } catch (e) { return {}; }
+  }
+  function text(c, t, x, y, w, align, color, bold, size) {
+    c.fillStyle = color || '#0a1e45';
+    c.font = (bold ? '700 ' : '400 ') + (size || 19) + 'px Arial, sans-serif';
+    c.textAlign = align || 'center';
+    c.textBaseline = 'middle';
+    c.fillText(t, align === 'left' ? x + 10 : align === 'right' ? x + w - 10 : x + w / 2, y, w - 16);
+  }
+  function cell(c, x, y, w, h, t, bg, color, bold, align) {
+    c.fillStyle = bg; c.fillRect(x, y, w, h);
+    c.strokeStyle = '#000000'; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, w, h);
+    text(c, t, x, y + h / 2, w, align, color, bold);
+  }
+  function colX(i) { return M + COLS.slice(0, i).reduce(function (a, b) { return a + b; }, 0); }
+  function span(i, n) { return colX(i + n) - colX(i); }
+
+  function newPage(photo, first) {
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    var y = M;
+    if (first) {
+      var p = profile();
+      c.fillStyle = '#e4edff'; c.fillRect(M, y, W - 2 * M, 140);
+      c.save();
+      c.beginPath(); c.arc(M + 70, y + 70, 52, 0, Math.PI * 2); c.clip();
+      c.fillStyle = '#2663dc'; c.fillRect(M + 18, y + 18, 104, 104);
+      if (photo) {
+        var side = Math.min(photo.width, photo.height);
+        c.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, M + 18, y + 18, 104, 104);
+      }
+      c.restore();
+      [['Nama', p.name], ['User', p.user], ['No. Plat', p.plat]].forEach(function (r, i) {
+        text(c, r[0], M + 135, y + 35 + i * 35, 130, 'left', '#1d3e7f', true, 22);
+        text(c, ': ' + (r[1] || '-'), M + 265, y + 35 + i * 35, 540, 'left', '#0a1e45', false, 22);
+      });
+      text(c, document.querySelector('.company').textContent, W - M - 750, y + 50, 730, 'right', '#2663dc', true, 50);
+      text(c, document.getElementById('judul').textContent, W - M - 750, y + 100, 730, 'right', '#1d3e7f', true, 36);
+      y += 152;
+      cell(c, M, y, W - 2 * M, 46, 'PERIODE : ' + periodText(), '#1c50b9', '#ffffff', true, 'left');
+      y += 62;
+    }
+    // header tabel
+    var red = '#1e57c8', sub = '#447def';
+    [[0, 'Date'], [1, 'No.'], [4, 'Parking Loc'], [9, 'Balance']].forEach(function (h) {
+      cell(c, colX(h[0]), y, COLS[h[0]], RH * 2, h[1], red, '#ffffff', true);
+    });
+    [[2, 'Highway'], [5, 'E-Money'], [7, 'Cash']].forEach(function (h) {
+      cell(c, colX(h[0]), y, span(h[0], 2), RH, h[1], red, '#ffffff', true);
+    });
+    ['Start', 'Arrived'].forEach(function (t, i) { cell(c, colX(2 + i), y + RH, COLS[2 + i], RH, t, sub, '#ffffff', true); });
+    ['IN', 'OUT', 'IN', 'OUT'].forEach(function (t, i) { cell(c, colX(5 + i), y + RH, COLS[5 + i], RH, t, sub, '#ffffff', true); });
+    return { canvas: cv, ctx: c, y: y + RH * 2 };
+  }
+
+  function drawPages(photo) {
+    var table = document.querySelector('.hpr-table');
+    var data = [], last = '';
+    Array.prototype.forEach.call(table.querySelectorAll('tbody tr.data-row'), function (tr) {
+      var t = Array.prototype.map.call(tr.querySelectorAll('td:not(.action-cell)'), function (td) { return td.textContent; });
+      if (t.length === 10) last = t.shift(); // baris pertama tiap tanggal memuat sel Date
+      data.push({ date: last, cells: t, odd: tr.classList.contains('g1') });
+    });
+
+    var pages = [], pg = newPage(photo, true);
+    pages.push(pg);
+    var c = pg.ctx;
+    cell(c, M, pg.y, span(0, 9), RH, table.querySelector('.begin-text').textContent, '#f1f6ff', '#1d3e7f', true, 'left');
+    cell(c, colX(9), pg.y, COLS[9], RH, table.querySelector('.balance-cell').textContent, '#f1f6ff', '#0a1e45', true);
+    pg.y += RH;
+
+    var i = 0;
+    while (i < data.length) {
+      var room = Math.floor((H - M - pg.y) / RH);
+      if (room < 1) { pg = newPage(photo, false); pages.push(pg); continue; }
+      var n = 1;
+      while (n < room && i + n < data.length && data[i + n].date === data[i].date) n++;
+      var bg = data[i].odd ? '#e4edff' : '#ffffff';
+      cell(pg.ctx, M, pg.y, COLS[0], RH * n, data[i].date, bg); // tanggal sama: sel di-merge
+      for (var r = 0; r < n; r++) {
+        for (var k = 0; k < 9; k++) {
+          cell(pg.ctx, colX(k + 1), pg.y + r * RH, COLS[k + 1], RH, data[i + r].cells[k], bg);
+        }
+      }
+      pg.y += RH * n;
+      i += n;
+    }
+
+    if (pg.y + RH + 2 > H - M) { pg = newPage(photo, false); pages.push(pg); }
+    var f = table.querySelector('tfoot tr.row-total'), y = pg.y + 2;
+    cell(pg.ctx, M, y, span(0, 5), RH, 'Sub Total', '#1e57c8', '#ffffff', true, 'left');
+    ['emIn', 'emOut', 'cIn', 'cOut', 'balance'].forEach(function (key, k) {
+      cell(pg.ctx, colX(5 + k), y, COLS[5 + k], RH, f.querySelector('[data-total="' + key + '"]').textContent, '#1e57c8', '#ffffff', true);
+    });
+    // tanda tangan di bawah tabel; pindah ke halaman baru bila ruang tidak cukup
+    var sy = y + RH + 40;
+    var sc = pg.ctx;
+    if (sy + 180 > H - M) {
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      sc = cv.getContext('2d');
+      sc.fillStyle = '#ffffff'; sc.fillRect(0, 0, W, H);
+      pages.push({ canvas: cv, ctx: sc });
+      sy = M + 20;
+    }
+    var m = document.getElementById('inMonth').selectedIndex;
+    var yr = parseInt(document.getElementById('inYear').value, 10);
+    // tanggal = hari terakhir bulan periode terpilih
+    var tgl = m > 0 ? new Date(yr, m, 0).getDate() + ' ' + periodText() : periodText();
+    var sx = W - M - 360;
+    text(sc, 'Jakarta, ' + tgl, sx, sy, 360, 'center', '#000000', false, 24);
+    sc.fillStyle = '#000000';
+    sc.fillRect(sx + 30, sy + 130, 300, 2);
+    text(sc, profile().name || '', sx, sy + 157, 360, 'center', '#000000', true, 24);
+
+    // nomor halaman / total halaman
+    pages.forEach(function (p, i) {
+      text(p.ctx, (i + 1) + '/' + pages.length, 0, H - 24, W, 'center', '#000000', false, 20);
+    });
+
+    return pages.map(function (p) { return p.canvas; });
+  }
+
+  /* ---------- Susun file PDF dari gambar (tanpa library, bisa offline) ---------- */
+  function buildPdf(canvases) {
+    var parts = [], size = 0, offsets = [];
+    function add(x) {
+      if (typeof x === 'string') x = new TextEncoder().encode(x);
+      parts.push(x); size += x.length;
+    }
+    function obj(id, body, stream) {
+      offsets[id] = size;
+      add(id + ' 0 obj\n' + body);
+      if (stream) { add('\nstream\n'); add(stream); add('\nendstream'); }
+      add('\nendobj\n');
+    }
+    add('%PDF-1.4\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + canvases.length + ' /Kids [' + canvases.map(function (_, i) { return (3 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
+    canvases.forEach(function (cv, i) {
+      var id = 3 + i * 3;
+      var bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]);
+      var img = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) img[j] = bin.charCodeAt(j);
+      var draw = 'q 842 0 0 595 0 0 cm /Im0 Do Q';
+      obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R >>');
+      obj(id + 1, '<< /Length ' + draw.length + ' >>', draw);
+      obj(id + 2, '<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
+    });
+    var xref = size, count = 3 + canvases.length * 3;
+    add('xref\n0 ' + count + '\n0000000000 65535 f \n');
+    for (var n = 1; n < count; n++) add(('000000000' + offsets[n]).slice(-10) + ' 00000 n \n');
+    add('trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function save(photo) {
+    var url = URL.createObjectURL(buildPdf(drawPages(photo)));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Report ' + periodText() + '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function withPhoto(done) {
+    var src = profile().photo;
+    if (!src) { done(null); return; }
+    var img = new Image();
+    img.onload = function () { done(img); };
+    img.onerror = function () { done(null); };
+    img.src = src;
+  }
+  function exportPdf() { withPhoto(save); }
+})();
+</script>
+
+<script>
+/* ===== Sinkronisasi Google Apps Script ===== */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbz5no2emqhSSLHL-YNWkXQXX8Lf0yhFLjyAPvZbZ2g5F0QRo3SHjmMfIYrYadvP1ZAo/exec';
+  var QKEY = 'hpr_queue';
+  var queue = [];
+  try { queue = JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) {}
+  var data = window.hprData;
+  var running = false, current = null;
+  var status = document.getElementById('syncStatus');
+
+  function store() { try { localStorage.setItem(QKEY, JSON.stringify(queue)); } catch (e) {} }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function byUid(id) { return data.rows().filter(function (r) { return r.uid === id; })[0]; }
+  function localProfile() {
+    try { return JSON.parse(localStorage.getItem('hpr_profile')) || {}; } catch (e) { return {}; }
+  }
+
+  // nama kolom HTML -> nama kolom Apps Script
+  function fields(r) {
+    return {
+      date: r.date, start: r.start || '', arrived: r.arr || '', loc: r.loc || '',
+      emIn: r.emIn || '', emOut: r.emOut || '', cashIn: r.cIn || '', cashOut: r.cOut || ''
+    };
+  }
+  function toRow(e, r) {
+    r = r || { uid: uid() };
+    r.seq = e.seq; r.date = e.date; r.start = e.start || ''; r.arr = e.arrived || ''; r.loc = e.loc || '';
+    r.emIn = e.emIn || ''; r.emOut = e.emOut || ''; r.cIn = e.cashIn || ''; r.cOut = e.cashOut || '';
+    return r;
+  }
+  // saldo berjalan baris ini (urutan yang sama dengan tabel)
+  function balanceOf(row) {
+    var month = row.date.slice(0, 7), total = 0, done = false;
+    data.rows().forEach(function (r) {
+      var m = r.date.slice(0, 7);
+      if (m < month || (m === month && !done)) {
+        total += (+r.emIn || 0) - (+r.emOut || 0) + (+r.cIn || 0) - (+r.cOut || 0);
+      }
+      if (r === row) done = true;
+    });
+    return String(total);
+  }
+
+  function call(url, options) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 30000);
+    options = options || {};
+    options.signal = ctl.signal;
+    return fetch(url, options).then(function (res) { return res.json(); }).then(function (j) {
+      clearTimeout(timer);
+      if (!j.ok) { var err = new Error(j.error); err.server = true; throw err; }
+      return j.data;
+    });
+  }
+  function get(action) { return call(API + '?action=' + action + '&t=' + Date.now()); }
+  // body berupa teks biasa agar tidak terkena preflight CORS
+  function post(body) { return call(API, { method: 'POST', body: JSON.stringify(body) }); }
+
+  function pendingFor(type, id) {
+    return queue.some(function (o) { return o !== current && o.t === type && o.uid === id; });
+  }
+  function enqueueRow(r) {
+    if (!r.uid) r.uid = uid();
+    var type = r.seq === undefined ? 'save' : 'update';
+    if (type === 'save' && current && current.t === 'save' && current.uid === r.uid) return;
+    if (!pendingFor(type, r.uid)) queue.push({ t: type, uid: r.uid });
+    store();
+  }
+
+  function send(op) {
+    if (op.t === 'profile') {
+      var p = localProfile();
+      return post({ action: 'saveProfile', profile: { name: p.name, user: p.user, plat: p.plat } });
+    }
+    if (op.t === 'delete') return post({ action: 'delete', seq: op.seq, date: op.date });
+
+    var row = byUid(op.uid);
+    if (!row) return Promise.resolve();
+    var sent = fields(row);
+    var entry = fields(row);
+    entry.balance = balanceOf(row);
+    if (op.t === 'update') entry.seq = row.seq;
+
+    function after(saved) {
+      var now = byUid(op.uid);
+      if (!now) { // dihapus saat sedang dikirim
+        if (saved) queue.push({ t: 'delete', seq: saved.seq, date: saved.date });
+        return;
+      }
+      if (saved) now.seq = saved.seq;
+      data.update();
+      if (JSON.stringify(fields(now)) !== JSON.stringify(sent)) queue.push({ t: 'update', uid: op.uid });
+    }
+
+    if (op.t === 'update') return post({ action: 'update', entry: entry, oldDate: row.date }).then(after);
+
+    // pengiriman ulang: cek dulu agar data tidak tersimpan dobel
+    var check = op.tried ? get('list').then(function (list) {
+      var used = data.rows().map(function (r) { return String(r.seq); });
+      return list.filter(function (e) {
+        return used.indexOf(String(e.seq)) < 0 && JSON.stringify(fields(toRow(e))) === JSON.stringify(sent);
+      })[0];
+    }) : Promise.resolve();
+    return check.then(function (found) {
+      if (found) return after(found);
+      op.tried = true;
+      store();
+      return post({ action: 'save', entry: entry }).then(after);
+    });
+  }
+
+  function flush() {
+    if (!queue.length) return Promise.resolve();
+    current = queue[0];
+    status.textContent = 'Mengirim data… (' + queue.length + ' menunggu)';
+    return send(current).catch(function (err) {
+      // data sudah tidak ada di server: antrean ini dibuang
+      if (err.server && /tidak ditemukan/.test(err.message)) return;
+      throw err;
+    }).then(function () {
+      queue.splice(queue.indexOf(current), 1);
+      current = null;
+      store();
+      return flush();
+    });
+  }
+
+  function pull() {
+    status.textContent = 'Menyinkronkan…';
+    return Promise.all([get('list'), get('profile')]).then(function (res) {
+      if (queue.length) return; // ada perubahan baru: kirim dulu
+      var rows = data.rows(), server = {};
+      res[0].forEach(function (e) { server[e.seq] = e; });
+      // pertahankan urutan di HP, perbarui isinya, buang yang sudah dihapus di server
+      for (var i = rows.length - 1; i >= 0; i--) {
+        var e = server[rows[i].seq];
+        if (e) { toRow(e, rows[i]); delete server[rows[i].seq]; }
+        else rows.splice(i, 1);
+      }
+      res[0].forEach(function (e) {
+        if (!server[e.seq]) return;
+        var at = 0;
+        while (at < rows.length && rows[at].date <= e.date) at++;
+        rows.splice(at, 0, toRow(e));
+      });
+      data.update();
+
+      var prof = res[1] || {};
+      if (prof.name) window.hprApplyProfile(prof);
+      else if (localProfile().name) queue.push({ t: 'profile' });
+      store();
+    });
+  }
+
+  function sync() {
+    if (running) return;
+    running = true;
+    flush().then(pull).then(flush).then(function () {
+      running = false;
+      if (queue.length) sync();
+      else status.textContent = 'Data tersinkron';
+    }).catch(function (err) {
+      running = false;
+      current = null;
+      status.textContent = (err.server ? 'Gagal: ' + err.message : 'Tidak terhubung ke server')
+        + (queue.length ? ' — ' + queue.length + ' data menunggu dikirim' : '');
+    });
+  }
+
+  window.hprSync = {
+    change: function (r) { enqueueRow(r); data.update(); sync(); },
+    remove: function (r) {
+      // yang belum terkirim cukup dibuang dari antrean
+      queue = queue.filter(function (o) { return o === current || o.uid !== r.uid; });
+      if (r.seq !== undefined) queue.push({ t: 'delete', seq: r.seq, date: r.date });
+      store();
+      sync();
+    },
+    profile: function () {
+      if (!queue.some(function (o) { return o !== current && o.t === 'profile'; })) queue.push({ t: 'profile' });
+      store();
+      sync();
+    }
+  };
+
+  // data lama yang belum pernah dikirim ikut diunggah
+  data.rows().forEach(function (r) {
+    if (!r.uid) r.uid = uid();
+    if (r.seq === undefined) enqueueRow(r);
+  });
+  data.update();
+
+  window.addEventListener('online', sync);
+  setInterval(function () { if (queue.length) sync(); }, 30000);
+  sync();
+})();
+</script>
+
+</body>
+</html>
